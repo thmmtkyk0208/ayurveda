@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アーユルヴェーダガイド</title>
+<style>
+  :root {
+    --gold: #c8993a;
+    --gold-light: #f5e6c3;
+    --gold-dark: #8b6520;
+    --green: #5a7c4a;
+    --green-light: #e8f0e4;
+    --terracotta: #c06a3a;
+    --terracotta-light: #faeae0;
+    --purple: #7b5ea7;
+    --purple-light: #ede8f5;
+    --bg: #fdf8f0;
+    --card: #ffffff;
+    --text: #2d2417;
+    --text-sub: #7a6a50;
+    --border: #e8dcc8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Hiragino Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #8b6520 0%, #c8993a 50%, #d4a853 100%); padding: 20px 16px 16px; text-align: center; }
+  .header h1 { color: white; font-size: 20px; font-weight: 700; letter-spacing: 2px; }
+  .header p { color: rgba(255,255,255,0.85); font-size: 12px; margin-top: 4px; }
+
+  /* Nav */
+  .nav { display: flex; background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .nav-btn { flex: 1; padding: 12px 4px; font-size: 11px; color: var(--text-sub); background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: color 0.2s; }
+  .nav-btn .icon { font-size: 20px; }
+  .nav-btn.active { color: var(--gold-dark); border-bottom: 2px solid var(--gold); }
+
+  /* Pages */
+  .page { display: none; padding: 16px; max-width: 480px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* Cards */
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--gold-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  /* Season banner */
+  .season-banner { border-radius: 16px; padding: 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .season-banner.spring { background: linear-gradient(135deg, #6aaa5a, #a0cf8a); }
+  .season-banner.summer { background: linear-gradient(135deg, #c06a3a, #e89060); }
+  .season-banner.autumn { background: linear-gradient(135deg, #c8993a, #e0b860); }
+  .season-banner.winter { background: linear-gradient(135deg, #5a80c0, #8aaae0); }
+  .season-banner-text { flex: 1; min-width: 0; }
+  .season-banner h2 { color: white; font-size: 22px; font-weight: 700; }
+  .season-banner p { color: rgba(255,255,255,0.9); font-size: 13px; margin-top: 4px; }
+  .season-emoji { font-size: 52px; flex-shrink: 0; opacity: 0.85; }
+  .dosha-badge { display: inline-block; background: rgba(255,255,255,0.3); color: white; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-top: 8px; }
+
+  /* Tag */
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin: 2px; }
+  .tag-gold { background: var(--gold-light); color: var(--gold-dark); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-red { background: var(--terracotta-light); color: var(--terracotta); }
+  .tag-purple { background: var(--purple-light); color: var(--purple); }
+  .tag-vata { background: #e8f4fa; color: #2a6a9a; }
+  .tag-pitta { background: #fde8e0; color: #b04020; }
+  .tag-kapha { background: #e8f0e0; color: #4a7030; }
+
+  /* Recommend stars */
+  .recommend { font-size: 16px; }
+
+  /* Search */
+  .search-box { display: flex; align-items: center; background: white; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; gap: 8px; box-shadow: var(--shadow); }
+  .search-box input { flex: 1; border: none; outline: none; font-size: 14px; background: transparent; color: var(--text); }
+  .search-box span { color: var(--text-sub); font-size: 18px; }
+
+  /* List item */
+  .item { border-radius: 12px; padding: 14px; margin-bottom: 10px; background: white; border: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,0.06); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+  .item:active { transform: scale(0.98); }
+  .item-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .item-name { font-size: 16px; font-weight: 700; color: var(--text); }
+  .item-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; font-style: italic; }
+  .item-desc { font-size: 13px; color: var(--text-sub); margin-top: 8px; line-height: 1.5; }
+  .item-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .item-detail.open { display: block; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+  .detail-label { font-size: 11px; font-weight: 700; color: var(--gold-dark); min-width: 60px; padding-top: 2px; }
+  .detail-val { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .warn { color: var(--terracotta); font-size: 12px; margin-top: 6px; }
+  .warn::before { content: '⚠ '; }
+
+  /* Season tabs */
+  .season-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .season-tab { flex-shrink: 0; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; background: white; color: var(--text-sub); border-color: var(--border); }
+  .season-tab.active { color: white; border-color: transparent; }
+  .season-tab.spring.active { background: #6aaa5a; }
+  .season-tab.summer.active { background: #c06a3a; }
+  .season-tab.autumn.active { background: #c8993a; }
+  .season-tab.winter.active { background: #5a80c0; }
+
+  /* Season detail */
+  .season-section { margin-bottom: 12px; }
+  .season-section h3 { font-size: 13px; font-weight: 700; color: var(--gold-dark); margin-bottom: 8px; }
+  .bullet-list { list-style: none; }
+  .bullet-list li { font-size: 13px; color: var(--text); padding: 4px 0 4px 16px; position: relative; line-height: 1.5; }
+  .bullet-list li::before { content: '・'; position: absolute; left: 0; color: var(--gold); }
+
+  /* Filter row */
+  .filter-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .filter-btn { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: var(--text-sub); transition: all 0.2s; }
+  .filter-btn.active { background: var(--gold); color: white; border-color: var(--gold); }
+
+  /* Count badge */
+  .count-badge { font-size: 12px; color: var(--text-sub); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌿 アーユルヴェーダ</h1>
+  <p>スパイス＆ハーブ完全ガイド</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('home',this)"><span class="icon">🏠</span>ホーム</button>
+  <button class="nav-btn" onclick="showPage('spice',this)"><span class="icon">🌶</span>スパイス</button>
+  <button class="nav-btn" onclick="showPage('herb',this)"><span class="icon">🌱</span>ハーブ</button>
+  <button class="nav-btn" onclick="showPage('season',this)"><span class="icon">📅</span>季節養生</button>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div id="season-banner-home"></div>
+
+  <div class="card">
+    <div class="card-title">🌶 今の季節のおすすめスパイス</div>
+    <div id="home-spices"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌱 今の季節のおすすめハーブ</div>
+    <div id="home-herbs"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍽 今月の食事ポイント</div>
+    <div id="home-diet"></div>
+  </div>
+</div>
+
+<!-- SPICE -->
+<div id="page-spice" class="page">
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="search" id="spice-search" placeholder="スパイスを検索..." oninput="filterItems('spice')">
+  </div>
+  <div class="filter-row" id="spice-filters"></div>
+  <div class="count-badge" id="spice-count"></div>
+  <div id="spice-list"></div>
+</div>
+
+<!-- HERB -->
+<div id="page-herb" class="page">
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="search" id="herb-search" placeholder="ハーブを検索..." oninput="filterItems('herb')">
+  </div>
+  <div class="filter-row" id="herb-filters"></div>
+  <div class="count-badge" id="herb-count"></div>
+  <div id="herb-list"></div>
+</div>
+
+<!-- SEASON -->
+<div id="page-season" class="page">
+  <div class="season-tabs">
+    <button class="season-tab spring active" onclick="showSeason('spring',this)">🌸 春</button>
+    <button class="season-tab summer" onclick="showSeason('summer',this)">☀️ 夏</button>
+    <button class="season-tab autumn" onclick="showSeason('autumn',this)">🍂 秋</button>
+    <button class="season-tab winter" onclick="showSeason('winter',this)">❄️ 冬</button>
+  </div>
+  <div id="season-detail"></div>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+const SEASONS = {
+  spring: {
+    name: '春', emoji: '🌸', dosha: 'カパ（Kapha）優勢', color: 'spring',
+    desc: '重さ・湿気・鈍さが増す季節。軽く・温かく・刺激のある食事で活性化を',
+    diet: ['軽くて温かい食事を心がける', '苦味・辛味・渋味を積極的に取り入れる', '乳製品・甘味・油脂は控えめに', 'ショウガ・コショウ・ターメリックで消化を促進', 'はちみつは少量使用OK（加熱不可）'],
+    lifestyle: ['早起きして体を動かす', '乾布摩擦やオイルマッサージで循環促進', '昼寝は避ける', '軽い断食や断食日を設けるのも良い'],
+    spices: ['ターメリック', 'ショウガ', 'ブラックペッパー', 'クミン', 'コリアンダー'],
+    herbs: ['トゥルシー', 'ニーム', 'トリカトゥ', 'ビターメロン'],
+  },
+  summer: {
+    name: '夏', emoji: '☀️', dosha: 'ピッタ（Pitta）優勢', color: 'summer',
+    desc: '熱・鋭さ・強度が増す季節。冷やし・甘くし・滋養のある食事で過熱を防ぐ',
+    diet: ['冷たすぎない程度に冷やした食事・飲み物', '甘味・苦味・渋味を多く取る', '辛味・塩味・酸味は控えめに', 'ミント・コリアンダー・フェンネルで体を冷やす', 'ギー・ミルク・ライスは適量OK'],
+    lifestyle: ['正午の強い日差しを避ける', '月光浴や水辺の散歩がおすすめ', '瞑想・呼吸法でピッタを鎮める', '激しい運動は朝か夕方に'],
+    spices: ['コリアンダー', 'フェンネル', 'カルダモン', 'ミント', 'ターメリック'],
+    herbs: ['アシュワガンダ', 'ブラーミー', 'シャタバリ', 'アムラ'],
+  },
+  autumn: {
+    name: '秋', emoji: '🍂', dosha: 'ヴァータ（Vata）優勢', color: 'autumn',
+    desc: '乾燥・軽さ・動きが増す季節。温め・重く・油分のある食事で安定させる',
+    diet: ['温かく調理した食事', '甘味・塩味・酸味を多く取る', '苦味・渋味・辛味は控えめに', 'ギー・ゴマ油・ナッツなど健康な脂肪を積極的に', 'ショウガ・シナモン・カルダモンで体を温める'],
+    lifestyle: ['規則正しい生活リズムを大切に', 'セサミオイルでの全身マッサージ（アビヤンガ）', '十分な睡眠と休息', '風・寒さを避け、体を温かく保つ'],
+    spices: ['ショウガ', 'シナモン', 'カルダモン', 'クローブ', 'フェヌグリーク'],
+    herbs: ['アシュワガンダ', 'シャタバリ', 'ハリタキ', 'バラ'],
+  },
+  winter: {
+    name: '冬', emoji: '❄️', dosha: 'ヴァータ・カパ優勢', color: 'winter',
+    desc: '寒さ・重さが増す季節。温かく・栄養豊富な食事で免疫力と活力を維持する',
+    diet: ['温かく栄養豊富な食事', '甘味・塩味・酸味を多く取る', 'スパイスをたっぷり使って体を温める', 'ギー・オイル・ナッツを十分に', '消化を助けるトリカトゥ（ショウガ・コショウ・ピパリ）を活用'],
+    lifestyle: ['日光浴を積極的に', 'セサミオイルマッサージで保温', '体を温かく保つ', '適度な運動で体力維持', 'ラサーヤナ（若返り療法）に最適な季節'],
+    spices: ['ショウガ', 'シナモン', 'クローブ', 'ブラックペッパー', 'フェヌグリーク'],
+    herbs: ['アシュワガンダ', 'シャラリ', 'ハリタキ', 'チャバンプラーシュ'],
+  },
+};
+
+const SPICES = [
+  {
+    name: 'ターメリック', en: 'Turmeric', emoji: '🟡',
+    taste: '苦味・渋味', quality: '軽・乾・温',
+    dosha: { V: '○', P: '○', K: '◎' },
+    effects: ['強力な抗炎症作用（クルクミン）', '肝臓の解毒・浄化', '皮膚の健康維持', '消化促進', '抗菌・抗ウイルス作用'],
+    use: 'カレー・ゴールデンミルク・スープ',
+    season: { spring: '◎', summer: '○', autumn: '○', winter: '○' },
+    caution: '胆石がある方は多量摂取を避ける。血液凝固薬との相互作用に注意。',
+    category: '抗炎症'
+  },
+  {
+    name: 'クミン', en: 'Cumin', emoji: '🟤',
+    taste: '辛味・苦味', quality: '軽・乾・温',
+    dosha: { V: '○', P: '○', K: '◎' },
+    effects: ['消化促進・ガス抑制', '腸内環境改善', '鉄分補給', '抗酸化作用', '母乳分泌促進'],
+    use: 'カレー・炒め物・スープ・ライス',
+    season: { spring: '◎', summer: '○', autumn: '○', winter: '○' },
+    caution: '過剰摂取すると消化器系への刺激が強くなる場合がある。',
+    category: '消化促進'
+  },
+  {
+    name: 'コリアンダー', en: 'Coriander', emoji: '🌿',
+    taste: '甘味・辛味', quality: '軽・温',
+    dosha: { V: '○', P: '◎', K: '○' },
+    effects: ['体の余分な熱を冷ます', '消化促進', '尿路系の浄化', '皮膚の炎症を鎮める', '解毒作用'],
+    use: 'カレー・スープ・デトックスウォーター',
+    season: { spring: '○', summer: '◎', autumn: '○', winter: '△' },
+    caution: '特に知られていないが、妊婦は適量に。',
+    category: '解毒・冷却'
+  },
+  {
+    name: 'ショウガ', en: 'Ginger', emoji: '🫚',
+    taste: '辛味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '△', K: '◎' },
+    effects: ['消化の火（アグニ）を高める', '吐き気・乗り物酔いの緩和', '血行促進・体を温める', '関節の炎症緩和', '免疫力強化'],
+    use: 'ジンジャーティー・カレー・漬物',
+    season: { spring: '◎', summer: '△', autumn: '◎', winter: '◎' },
+    caution: 'ピッタが強い方（体が熱い・炎症傾向）は大量摂取を避ける。胃潰瘍の方は注意。',
+    category: '消化促進'
+  },
+  {
+    name: 'カルダモン', en: 'Cardamom', emoji: '🌱',
+    taste: '甘味・辛味', quality: '軽・温・乾',
+    dosha: { V: '◎', P: '○', K: '○' },
+    effects: ['口臭・消化器系の清浄', '吐き気の緩和', '呼吸器系のサポート', '心を落ち着かせる', '利尿作用'],
+    use: 'チャイ・デザート・コーヒー',
+    season: { spring: '○', summer: '◎', autumn: '◎', winter: '○' },
+    caution: '特に知られていない。',
+    category: '清浄・芳香'
+  },
+  {
+    name: 'フェンネル', en: 'Fennel', emoji: '🌾',
+    taste: '甘味・辛味', quality: '軽・冷・乾',
+    dosha: { V: '◎', P: '◎', K: '○' },
+    effects: ['腸のガス・膨満感の緩和', 'ホルモンバランス調整', '母乳分泌促進', '視力サポート', '消化促進'],
+    use: 'ティー・スープ・食後に噛む',
+    season: { spring: '○', summer: '◎', autumn: '○', winter: '△' },
+    caution: 'エストロゲン様作用があるため、ホルモン関連疾患の方は注意。',
+    category: '消化・ホルモン'
+  },
+  {
+    name: 'ブラックペッパー', en: 'Black Pepper', emoji: '⚫',
+    taste: '辛味', quality: '軽・乾・熱',
+    dosha: { V: '○', P: '△', K: '◎' },
+    effects: ['消化促進・解毒', 'ターメリックの吸収率を高める（ピペリン）', '呼吸器系の疾患緩和', '抗菌・抗寄生虫作用', '代謝促進'],
+    use: 'カレー・スープ・ゴールデンミルク',
+    season: { spring: '◎', summer: '△', autumn: '○', winter: '◎' },
+    caution: 'ピッタが高い状態（胃炎・胃潰瘍）は避ける。',
+    category: '消化促進'
+  },
+  {
+    name: 'シナモン', en: 'Cinnamon', emoji: '🍂',
+    taste: '甘味・辛味・渋味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '△', K: '◎' },
+    effects: ['血糖値の安定化', '血行促進・体を温める', '抗菌・抗真菌作用', '消化促進', '心臓サポート'],
+    use: 'チャイ・デザート・スープ',
+    season: { spring: '○', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '大量摂取は肝臓への負担になる（特にカシアシナモン）。血液凝固薬との相互作用に注意。',
+    category: '温め・血糖'
+  },
+  {
+    name: 'クローブ', en: 'Clove', emoji: '🌰',
+    taste: '辛味・甘味', quality: '重・油・熱',
+    dosha: { V: '◎', P: '△', K: '◎' },
+    effects: ['強力な鎮痛作用（歯痛・頭痛）', '抗菌・抗ウイルス作用', '消化力強化', '呼吸器系サポート', '血行促進'],
+    use: 'チャイ・スープ・マリネ',
+    season: { spring: '○', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '多量摂取は消化器への刺激が強い。血液凝固薬服用中の方は注意。',
+    category: '鎮痛・抗菌'
+  },
+  {
+    name: 'フェヌグリーク', en: 'Fenugreek', emoji: '🟫',
+    taste: '苦味・甘味', quality: '重・油・温',
+    dosha: { V: '◎', P: '△', K: '○' },
+    effects: ['血糖値の安定化', 'コレステロール低下', '母乳分泌促進', '消化促進', '関節炎の緩和'],
+    use: 'カレー・フラットブレッド・漬物',
+    season: { spring: '△', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '妊婦（子宮収縮作用）・血糖降下薬との相互作用に注意。',
+    category: '血糖・ホルモン'
+  },
+  {
+    name: 'マスタードシード', en: 'Mustard Seed', emoji: '🟡',
+    taste: '辛味', quality: '軽・油・熱',
+    dosha: { V: '○', P: '△', K: '◎' },
+    effects: ['消化器系の刺激・活性化', 'ガスの排出促進', '筋肉痛の緩和（外用）', '代謝促進', '抗菌作用'],
+    use: 'テンパリング・カレー・漬物',
+    season: { spring: '◎', summer: '△', autumn: '○', winter: '◎' },
+    caution: '皮膚への直接使用は炎症を起こす場合がある。',
+    category: '消化促進'
+  },
+  {
+    name: 'アジョワン（カロムシード）', en: 'Ajwain', emoji: '🌾',
+    taste: '辛味・苦味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '△', K: '◎' },
+    effects: ['強力な消化促進', 'ガス・膨満感の即効緩和', '呼吸器疾患サポート', '抗真菌・抗菌作用', '母乳分泌促進'],
+    use: 'フラットブレッド・カレー・ハーブティー',
+    season: { spring: '◎', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '妊娠中・授乳中は適量に。過剰摂取は胃への刺激が強い。',
+    category: '消化促進'
+  },
+  {
+    name: 'サフラン', en: 'Saffron', emoji: '🧡',
+    taste: '苦味・甘味・辛味', quality: '軽・乾・温',
+    dosha: { V: '○', P: '○', K: '○' },
+    effects: ['気分を高める・抗うつ作用', '皮膚の輝きを高める', '消化促進', '眼の健康維持', '血液浄化'],
+    use: 'ライス・ミルク・デザート',
+    season: { spring: '○', summer: '○', autumn: '◎', winter: '◎' },
+    caution: '高価なため少量使用が基本。大量摂取は禁忌（毒性）。妊婦は注意。',
+    category: '滋養強壮'
+  },
+];
+
+const HERBS = [
+  {
+    name: 'アシュワガンダ', en: 'Ashwagandha', latin: 'Withania somnifera', emoji: '🌿',
+    taste: '苦味・渋味・甘味', quality: '重・油・温',
+    dosha: { V: '◎', P: '○', K: '○' },
+    effects: ['ストレス・不安の緩和（アダプトゲン）', '睡眠の質向上', '体力・持久力強化', 'ホルモンバランス調整', '甲状腺機能サポート'],
+    use: 'ミルクに溶かす・カプセル・パウダー',
+    season: { spring: '○', summer: '◎', autumn: '◎', winter: '◎' },
+    caution: '甲状腺疾患の薬との相互作用あり。妊婦は使用禁止（子宮収縮作用）。',
+    category: 'アダプトゲン'
+  },
+  {
+    name: 'トゥルシー（ホーリーバジル）', en: 'Tulsi / Holy Basil', latin: 'Ocimum tenuiflorum', emoji: '🌱',
+    taste: '辛味・苦味・甘味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '○', K: '◎' },
+    effects: ['免疫力強化', 'ストレス解消・精神安定', '呼吸器系疾患の緩和', '血糖値の安定化', '解毒・浄化作用'],
+    use: 'ハーブティー・生葉をそのまま',
+    season: { spring: '◎', summer: '○', autumn: '○', winter: '◎' },
+    caution: '血液凝固薬との相互作用に注意。過剰摂取は不妊の可能性（大量長期使用）。',
+    category: 'アダプトゲン'
+  },
+  {
+    name: 'ブラーミー（ゴツコラ）', en: 'Brahmi / Gotu Kola', latin: 'Bacopa monnieri / Centella asiatica', emoji: '🧠',
+    taste: '苦味・渋味・甘味', quality: '軽・冷',
+    dosha: { V: '○', P: '◎', K: '○' },
+    effects: ['記憶力・集中力の向上', 'ストレス・不安の緩和', '神経系の強化', '皮膚の修復・コラーゲン生成', '抗炎症作用'],
+    use: 'ハーブティー・スムージー・オイル',
+    season: { spring: '○', summer: '◎', autumn: '○', winter: '△' },
+    caution: '鎮静薬・甲状腺薬との相互作用に注意。大量摂取で頭痛・吐き気の可能性。',
+    category: '脳・神経'
+  },
+  {
+    name: 'アムラ（アーマラキー）', en: 'Amla / Amalaki', latin: 'Phyllanthus emblica', emoji: '🟢',
+    taste: '全5味を含む（特に酸味）', quality: '軽・乾・冷',
+    dosha: { V: '○', P: '◎', K: '○' },
+    effects: ['ビタミンCが豊富（免疫強化）', '抗酸化・アンチエイジング', '消化促進', '視力サポート', '髪・皮膚・爪の健康'],
+    use: 'パウダー・ジュース・チャバンプラーシュ',
+    season: { spring: '○', summer: '◎', autumn: '◎', winter: '○' },
+    caution: '血液凝固薬との相互作用。過剰摂取で下痢の可能性。',
+    category: '抗酸化・免疫'
+  },
+  {
+    name: 'シャタバリ', en: 'Shatavari', latin: 'Asparagus racemosus', emoji: '🌸',
+    taste: '甘味・苦味', quality: '重・油・冷',
+    dosha: { V: '◎', P: '◎', K: '△' },
+    effects: ['女性ホルモンのバランス調整', '母乳分泌促進', '更年期症状の緩和', '消化器系の粘膜保護', '生殖系の滋養'],
+    use: 'ミルクに溶かす・カプセル',
+    season: { spring: '○', summer: '◎', autumn: '◎', winter: '○' },
+    caution: 'エストロゲン依存性疾患・ホルモン関連疾患の方は要相談。',
+    category: '女性の健康'
+  },
+  {
+    name: 'トリファラ', en: 'Triphala', latin: '3種の果実の複合処方', emoji: '🫙',
+    taste: '全5味を含む', quality: '軽・乾',
+    dosha: { V: '◎', P: '◎', K: '◎' },
+    effects: ['腸内環境の整備・緩やかな便秘解消', '解毒・デトックス', '抗酸化・アンチエイジング', '視力・眼の健康', '消化力の強化'],
+    use: 'ぬるま湯に溶かして就寝前に',
+    season: { spring: '◎', summer: '◎', autumn: '◎', winter: '◎' },
+    caution: '過剰摂取で下痢。妊婦は禁忌。鉄分吸収を妨げる可能性あり（鉄剤と同時摂取を避ける）。',
+    category: 'デトックス'
+  },
+  {
+    name: 'ハリタキ', en: 'Haritaki', latin: 'Terminalia chebula', emoji: '🟤',
+    taste: '甘味・渋味・辛味・酸味・苦味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '○', K: '○' },
+    effects: ['消化器系の総合サポート', '解毒・浄化', '神経系の強化', '免疫向上', '抗老化作用'],
+    use: 'パウダーをぬるま湯に溶かす',
+    season: { spring: '○', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '妊婦・授乳中は禁忌。過剰摂取で下痢。',
+    category: 'デトックス'
+  },
+  {
+    name: 'ニーム', en: 'Neem', latin: 'Azadirachta indica', emoji: '🌿',
+    taste: '苦味・渋味', quality: '軽・乾・冷',
+    dosha: { V: '△', P: '◎', K: '◎' },
+    effects: ['血液浄化・皮膚疾患の改善', '抗菌・抗真菌・抗ウイルス作用', '血糖値の安定化', '口腔衛生', '消化器系の浄化'],
+    use: 'ティー・カプセル・外用オイル',
+    season: { spring: '◎', summer: '◎', autumn: '△', winter: '△' },
+    caution: '妊婦は禁忌（流産リスク）。長期大量摂取で肝臓への影響。',
+    category: '浄化・解毒'
+  },
+  {
+    name: 'グドゥチ（ギロイ）', en: 'Guduchi / Giloy', latin: 'Tinospora cordifolia', emoji: '🍃',
+    taste: '苦味・渋味・甘味', quality: '重・油・温',
+    dosha: { V: '◎', P: '◎', K: '◎' },
+    effects: ['免疫力の大幅な強化', '慢性疾患の緩和', '抗炎症作用', '解熱作用', '自己免疫の調整'],
+    use: 'ジュース・パウダー・デコクション',
+    season: { spring: '○', summer: '◎', autumn: '○', winter: '○' },
+    caution: '自己免疫疾患の方は医師に相談。免疫抑制薬との相互作用あり。',
+    category: '免疫強化'
+  },
+  {
+    name: 'マンジスタ', en: 'Manjistha', latin: 'Rubia cordifolia', emoji: '❤️',
+    taste: '苦味・甘味・渋味', quality: '重・乾・冷',
+    dosha: { V: '△', P: '◎', K: '◎' },
+    effects: ['血液浄化・リンパ疏通', '皮膚の輝き・湿疹・アトピー改善', '女性の月経不順解消', '抗炎症・抗酸化', '腎臓・肝臓のサポート'],
+    use: 'ティー・カプセル・外用ペースト',
+    season: { spring: '◎', summer: '◎', autumn: '○', winter: '△' },
+    caution: '妊婦は避ける。尿が赤くなる場合がある（正常）。',
+    category: '血液浄化'
+  },
+  {
+    name: 'バラ（ローズ）', en: 'Rose', latin: 'Rosa damascena', emoji: '🌹',
+    taste: '甘味・苦味・渋味', quality: '軽・油・冷',
+    dosha: { V: '○', P: '◎', K: '○' },
+    effects: ['ピッタを鎮める・心を開く', '皮膚の炎症・赤み改善', 'ホルモンバランス調整', '消化促進', '感情の安定（悲しみの緩和）'],
+    use: 'ローズウォーター・ティー・ジャム',
+    season: { spring: '○', summer: '◎', autumn: '◎', winter: '○' },
+    caution: '特に知られていない。',
+    category: '女性の健康'
+  },
+  {
+    name: 'ターメリック（クルクマ）', en: 'Turmeric', latin: 'Curcuma longa', emoji: '💛',
+    taste: '苦味・渋味・辛味', quality: '軽・乾・温',
+    dosha: { V: '○', P: '○', K: '◎' },
+    effects: ['炎症の緩和（全身）', '肝臓の保護・解毒', '皮膚疾患・傷の治癒', '消化器系の健康', '抗がん研究も多数'],
+    use: 'ゴールデンミルク・カレー・ティー',
+    season: { spring: '◎', summer: '○', autumn: '○', winter: '○' },
+    caution: 'ハーブ分類では高用量でのサプリ使用に注意。',
+    category: '抗炎症'
+  },
+  {
+    name: 'シャラリ（ボスウェリア）', en: 'Shallaki / Boswellia', latin: 'Boswellia serrata', emoji: '🌳',
+    taste: '苦味・甘味', quality: '軽・乾・温',
+    dosha: { V: '◎', P: '○', K: '◎' },
+    effects: ['関節炎・炎症の緩和', '慢性疼痛の管理', '消化器系炎症の緩和', '呼吸器系サポート', '骨・軟骨の健康維持'],
+    use: 'カプセル・外用クリーム',
+    season: { spring: '△', summer: '△', autumn: '◎', winter: '◎' },
+    caution: '血液凝固薬との相互作用に注意。妊娠中は医師に相談。',
+    category: '関節・炎症'
+  },
+  {
+    name: 'ムスタ（ナガルモタ）', en: 'Musta / Nagarmotha', latin: 'Cyperus rotundus', emoji: '🌾',
+    taste: '苦味・辛味・渋味', quality: '軽・乾・冷',
+    dosha: { V: '△', P: '◎', K: '◎' },
+    effects: ['消化器系の炎症緩和', '下痢・消化不良の改善', '解熱作用', '子宮の強化', '皮膚疾患改善'],
+    use: 'デコクション・パウダー',
+    season: { spring: '○', summer: '◎', autumn: '○', winter: '△' },
+    caution: '妊婦は注意（子宮刺激の可能性）。',
+    category: '消化促進'
+  },
+  {
+    name: 'ビビタキ', en: 'Bibhitaki', latin: 'Terminalia bellirica', emoji: '🔵',
+    taste: '渋味・甘味', quality: '軽・乾',
+    dosha: { V: '○', P: '○', K: '◎' },
+    effects: ['呼吸器系（咳・喘息）の緩和', '声を澄ます', '目・鼻・耳の健康', 'コレステロール低下', '解毒作用（トリファラの成分）'],
+    use: 'パウダー・ティー（主にトリファラの一部）',
+    season: { spring: '○', summer: '△', autumn: '○', winter: '◎' },
+    caution: '大量摂取で下痢。',
+    category: '呼吸器'
+  },
+  {
+    name: 'ジャタマンシ', en: 'Jatamansi', latin: 'Nardostachys jatamansi', emoji: '🌙',
+    taste: '苦味・渋味・甘味', quality: '重・油・冷',
+    dosha: { V: '◎', P: '◎', K: '△' },
+    effects: ['睡眠の質向上・不眠緩和', 'ストレス・不安の緩和', '記憶力向上', '頭皮・髪の健康', '神経系の鎮静'],
+    use: 'アロマオイル・カプセル・ヘアオイル',
+    season: { spring: '△', summer: '◎', autumn: '◎', winter: '○' },
+    caution: '鎮静薬・睡眠薬との相互作用に注意。長期高用量使用は避ける。',
+    category: '睡眠・神経'
+  },
+];
+
+// =============================================
+// HELPER
+// =============================================
+function getCurrentSeason() {
+  const month = new Date().getMonth() + 1;
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
+
+function doshaTag(dosha) {
+  const cls = { V: 'tag-vata', P: 'tag-pitta', K: 'tag-kapha' };
+  const label = { V: 'ヴァータ', P: 'ピッタ', K: 'カパ' };
+  return Object.entries(dosha).map(([k, v]) =>
+    `<span class="tag ${cls[k]}">${label[k]} ${v}</span>`
+  ).join('');
+}
+
+function seasonBadge(val) {
+  if (val === '◎') return '⭐⭐⭐';
+  if (val === '○') return '⭐⭐';
+  return '⭐';
+}
+
+function recommendEmoji(val) {
+  if (val === '◎') return '<span class="tag tag-gold">◎ おすすめ</span>';
+  if (val === '○') return '<span class="tag tag-green">○ 良い</span>';
+  return '<span style="font-size:12px;color:#aaa;">△ 控えめに</span>';
+}
+
+// =============================================
+// HOME
+// =============================================
+function renderHome() {
+  const season = getCurrentSeason();
+  const s = SEASONS[season];
+
+  document.getElementById('season-banner-home').innerHTML = `
+    <div class="season-banner ${season}">
+      <div class="season-banner-text">
+        <h2>${s.name}の養生</h2>
+        <p>${s.desc}</p>
+        <span class="dosha-badge">${s.dosha}</span>
+      </div>
+      <div class="season-emoji">${s.emoji}</div>
+    </div>`;
+
+  const recSpices = SPICES.filter(x => s.spices.includes(x.name));
+  document.getElementById('home-spices').innerHTML = recSpices.map(sp => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:24px;">${sp.emoji}</span>
+      <div>
+        <div style="font-weight:700;font-size:14px;">${sp.name} <span style="font-size:11px;color:var(--text-sub);">${sp.en}</span></div>
+        <div style="font-size:12px;color:var(--text-sub);">${sp.effects[0]}</div>
+      </div>
+      <div style="margin-left:auto;">${recommendEmoji(sp.season[season])}</div>
+    </div>`).join('');
+
+  const recHerbs = HERBS.filter(x => s.herbs.some(h => x.name.includes(h)));
+  const herbsToShow = recHerbs.length > 0 ? recHerbs : HERBS.filter(x => x.season[season] === '◎').slice(0, 4);
+  document.getElementById('home-herbs').innerHTML = herbsToShow.map(h => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:24px;">${h.emoji}</span>
+      <div>
+        <div style="font-weight:700;font-size:14px;">${h.name}</div>
+        <div style="font-size:12px;color:var(--text-sub);">${h.effects[0]}</div>
+      </div>
+      <div style="margin-left:auto;">${recommendEmoji(h.season[season])}</div>
+    </div>`).join('');
+
+  document.getElementById('home-diet').innerHTML = `<ul class="bullet-list">${
+    s.diet.map(d => `<li>${d}</li>`).join('')
+  }</ul>`;
+}
+
+// =============================================
+// ITEM LIST (shared for spice/herb)
+// =============================================
+let activeFilters = { spice: 'all', herb: 'all' };
+
+function renderList(type) {
+  const data = type === 'spice' ? SPICES : HERBS;
+  const listEl = document.getElementById(`${type}-list`);
+  const countEl = document.getElementById(`${type}-count`);
+
+  // Build filter buttons
+  const categories = ['all', ...new Set(data.map(x => x.category))];
+  const filterEl = document.getElementById(`${type}-filters`);
+  filterEl.innerHTML = categories.map(c =>
+    `<button class="filter-btn ${c === 'all' ? 'active' : ''}" onclick="setFilter('${type}','${c}',this)">${c === 'all' ? 'すべて' : c}</button>`
+  ).join('');
+
+  filterItems(type);
+}
+
+function setFilter(type, cat, btn) {
+  activeFilters[type] = cat;
+  document.querySelectorAll(`#${type}-filters .filter-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterItems(type);
+}
+
+function filterItems(type) {
+  const data = type === 'spice' ? SPICES : HERBS;
+  const query = document.getElementById(`${type}-search`).value.toLowerCase();
+  const cat = activeFilters[type];
+  const season = getCurrentSeason();
+
+  const filtered = data.filter(x => {
+    const matchQ = !query || x.name.toLowerCase().includes(query) || x.en.toLowerCase().includes(query) || x.effects.some(e => e.includes(query));
+    const matchC = cat === 'all' || x.category === cat;
+    return matchQ && matchC;
+  });
+
+  document.getElementById(`${type}-count`).textContent = `${filtered.length}件`;
+
+  document.getElementById(`${type}-list`).innerHTML = filtered.map((item, i) => {
+    const id = `${type}-detail-${i}`;
+    const seasonVal = item.season[season];
+    return `
+    <div class="item" onclick="toggleDetail('${id}')">
+      <div class="item-header">
+        <div>
+          <div class="item-name">${item.emoji} ${item.name}</div>
+          <div class="item-sub">${item.en}${item.latin ? ' / ' + item.latin : ''}</div>
+        </div>
+        <div style="text-align:right;">
+          ${recommendEmoji(seasonVal)}
+          <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">今の季節</div>
+        </div>
+      </div>
+      <div class="item-desc">${item.effects[0]}、${item.effects[1] || ''}</div>
+      <div style="margin-top:6px;">${doshaTag(item.dosha)}</div>
+      <div class="item-detail" id="${id}">
+        <div class="detail-row"><div class="detail-label">🌶 味</div><div class="detail-val">${item.taste}</div></div>
+        <div class="detail-row"><div class="detail-label">✨ 性質</div><div class="detail-val">${item.quality}</div></div>
+        <div class="detail-row"><div class="detail-label">💚 効能</div><div class="detail-val">${item.effects.join('、')}</div></div>
+        <div class="detail-row"><div class="detail-label">🍳 使い方</div><div class="detail-val">${item.use}</div></div>
+        <div class="detail-row"><div class="detail-label">📅 季節別</div><div class="detail-val">
+          春 ${seasonBadge(item.season.spring)}　夏 ${seasonBadge(item.season.summer)}　秋 ${seasonBadge(item.season.autumn)}　冬 ${seasonBadge(item.season.winter)}
+        </div></div>
+        ${item.caution ? `<div class="warn">${item.caution}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleDetail(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+// =============================================
+// SEASON GUIDE
+// =============================================
+function renderSeason(key) {
+  const s = SEASONS[key];
+  document.getElementById('season-detail').innerHTML = `
+    <div class="season-banner ${key}" style="margin-bottom:16px;">
+      <div class="season-banner-text">
+        <h2>${s.name}</h2>
+        <p>${s.desc}</p>
+        <span class="dosha-badge">${s.dosha}</span>
+      </div>
+      <div class="season-emoji">${s.emoji}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🍽 食事の指針</div>
+      <ul class="bullet-list">${s.diet.map(d => `<li>${d}</li>`).join('')}</ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🧘 生活の指針</div>
+      <ul class="bullet-list">${s.lifestyle.map(l => `<li>${l}</li>`).join('')}</ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🌶 おすすめスパイス</div>
+      ${s.spices.map(name => {
+        const sp = SPICES.find(x => x.name === name);
+        return sp ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:20px;">${sp.emoji}</span>
+          <span style="font-size:14px;font-weight:600;">${name}</span>
+          <span style="font-size:12px;color:var(--text-sub);margin-left:auto;">${sp.effects[0]}</span>
+        </div>` : `<span class="tag tag-gold">${name}</span>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🌱 おすすめハーブ</div>
+      ${s.herbs.map(name => {
+        const h = HERBS.find(x => x.name.includes(name));
+        return h ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:20px;">${h.emoji}</span>
+          <span style="font-size:14px;font-weight:600;">${h.name}</span>
+          <span style="font-size:12px;color:var(--text-sub);margin-left:auto;">${h.effects[0]}</span>
+        </div>` : `<span class="tag tag-green">${name}</span>`;
+      }).join('')}
+    </div>`;
+}
+
+function showSeason(key, btn) {
+  document.querySelectorAll('.season-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSeason(key);
+}
+
+// =============================================
+// NAV
+// =============================================
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'spice') renderList('spice');
+  if (name === 'herb') renderList('herb');
+  if (name === 'season') renderSeason(getCurrentSeason());
+}
+
+// =============================================
+// INIT
+// =============================================
+renderHome();
+
+// Set initial season tab active
+const cur = getCurrentSeason();
+document.querySelectorAll('.season-tab').forEach(b => {
+  b.classList.remove('active');
+  if (b.classList.contains(cur)) b.classList.add('active');
+});
+</script>
+</body>
+</html>
